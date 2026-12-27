@@ -5,3 +5,5 @@ __pycache__/
 outputs/*.csv
 !outputs/.gitkeep
 .pytest_cache/
+outputs/*.sqlite
+outputs/*.sqlite3
