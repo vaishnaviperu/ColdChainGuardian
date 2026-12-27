@@ -1,17 +1,17 @@
-"""FastAPI endpoints for starting and controlling simulated workflows."""
+"""FastAPI endpoints for simulated workflows and Day 21 telemetry."""
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.schemas import (
     OperatorDecisionRequest,
     StartWorkflowRequest,
     WorkflowResponse,
 )
+from backend.api.simulation_service import SimulationService
 from backend.orchestration.human_approval_workflow import HumanApprovalWorkflow
 
 
@@ -46,19 +46,76 @@ def _response(thread_id: str, state: dict[str, Any]) -> dict[str, Any]:
 def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI:
     api = FastAPI(
         title="ColdChain Guardian API",
-        version="1.0.0",
+        version="1.1.0",
         description=(
             "API for the software-only cold-chain simulation. "
-            "All recovery execution is simulated and requires operator approval."
+            "Telemetry endpoints expose recorded SimPy readings. "
+            "Recovery execution remains simulated and requires operator approval."
         ),
     )
+    api.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     workflow = HumanApprovalWorkflow(db_path=db_path)
+    telemetry = SimulationService()
     api.state.workflow = workflow
+    api.state.simulation_service = telemetry
 
     @api.get("/health")
     def health():
         return {"status": "ok", "service": "coldchain-guardian-api"}
 
+    # Day 21 simulation and telemetry endpoints.
+    @api.post("/api/v1/simulation/start")
+    def start_simulation():
+        try:
+            return telemetry.start()
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @api.get("/api/v1/simulation/status")
+    def simulation_status():
+        return telemetry.status()
+
+    @api.get("/api/v1/fleet")
+    def fleet():
+        return {"items": telemetry.fleet(), "count": len(telemetry.fleet())}
+
+    @api.get("/api/v1/warehouses")
+    def warehouses():
+        items = telemetry.warehouses()
+        return {"items": items, "count": len(items)}
+
+    @api.get("/api/v1/batches")
+    def batches():
+        items = telemetry.batches()
+        return {"items": items, "count": len(items)}
+
+    @api.get("/api/v1/telemetry/trucks")
+    def truck_telemetry(
+        truck_id: str | None = None,
+        limit: int = Query(default=1000, ge=1, le=5000),
+    ):
+        return {"items": telemetry.truck_telemetry(truck_id, limit)}
+
+    @api.get("/api/v1/telemetry/warehouses")
+    def warehouse_telemetry(
+        warehouse_id: str | None = None,
+        limit: int = Query(default=1000, ge=1, le=5000),
+    ):
+        return {"items": telemetry.warehouse_telemetry(warehouse_id, limit)}
+
+    @api.get("/api/v1/incidents")
+    def incidents(limit: int = Query(default=200, ge=1, le=1000)):
+        items = telemetry.incidents(limit)
+        return {"items": items, "count": len(items)}
+
+    # Existing Day 18 human-approval workflow endpoints are preserved.
     @api.post(
         "/api/v1/workflows/{thread_id}/start",
         response_model=WorkflowResponse,
@@ -72,9 +129,7 @@ def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI
                 batch_context=request.batch_context.model_dump(),
                 sensor_readings=[item.model_dump() for item in request.sensor_readings],
                 recovery_options=[item.model_dump() for item in request.recovery_options],
-                post_action_readings=[
-                    item.model_dump() for item in request.post_action_readings
-                ],
+                post_action_readings=[item.model_dump() for item in request.post_action_readings],
             )
             return _response(thread_id, result)
         except Exception as exc:

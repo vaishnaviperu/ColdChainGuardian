@@ -1,201 +1,352 @@
 import React, { useEffect, useMemo, useState } from "react";
+import "./day20.css";
+import "./day21.css";
 import {
-  Activity, AlertTriangle, Bell, Boxes, CheckCircle2, ChevronRight,
-  ClipboardCheck, LayoutDashboard, Menu, Package, RefreshCw, Truck,
-  Warehouse, X
+  Activity, AlertTriangle, Bell, CheckCircle2, ChevronRight, ClipboardCheck,
+  LayoutDashboard, Menu, Package, RefreshCw, Truck, Warehouse, X, Play,
+  Thermometer, MapPin, Clock3
 } from "lucide-react";
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
-
-const batches = [
-  { id: "B-003", name: "Insulin Glargine", asset: "TR-02", temperature: 10.0, risk: "Critical", status: "Review required", updated: "14:32" },
-  { id: "B-001", name: "DTaP Vaccine", asset: "TR-01", temperature: 7.2, risk: "High", status: "Recovery planned", updated: "14:29" },
-  { id: "B-002", name: "Insulin Aspart", asset: "WH-02", temperature: 4.8, risk: "Low", status: "Stable", updated: "14:31" },
-  { id: "B-004", name: "Monoclonal Antibody", asset: "TR-03", temperature: 5.1, risk: "Low", status: "In transit", updated: "14:30" }
-];
-
-const temperatures = [
-  { time: "13:30", tr1: 4.5, tr2: 4.7, tr3: 4.2 },
-  { time: "13:40", tr1: 4.8, tr2: 5.1, tr3: 4.4 },
-  { time: "13:50", tr1: 5.0, tr2: 7.4, tr3: 4.5 },
-  { time: "14:00", tr1: 4.9, tr2: 9.2, tr3: 4.6 },
-  { time: "14:10", tr1: 5.1, tr2: 10.0, tr3: 4.8 },
-  { time: "14:20", tr1: 4.8, tr2: 8.5, tr3: 4.7 }
-];
+const API = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+const payload = {
+  batch_id: "BATCH-API-20",
+  batch_context: {
+    quantity: 20, temperature_class: "CHILLED", delivery_deadline_min: 120,
+    current_location: "WH-01", delivery_location: "DL-05", available_quantity: 20,
+    required_quantity: 20, expiry_remaining_min: 3000, anomaly_probability: .82,
+    additional_exposure_c_min: 0, additional_excursion_duration_min: 0
+  },
+  sensor_readings: [
+    { temperature_c: 10, dt_min: 2 }, { temperature_c: 9.5, dt_min: 2 },
+    { temperature_c: 8.5, dt_min: 2 }
+  ],
+  recovery_options: [
+    {
+      resource_id: "TR-01", action: "REROUTE", available_capacity: 30,
+      estimated_duration_min: 60, estimated_cost: 10, estimated_risk_reduction: 80,
+      compatible_temperature_classes: ["CHILLED"], available: true,
+      origin: "WH-01", destination: "DL-05"
+    },
+    {
+      resource_id: "TR-02", action: "TRANSFER", available_capacity: 15,
+      estimated_duration_min: 30, estimated_cost: 5, estimated_risk_reduction: 70,
+      compatible_temperature_classes: ["CHILLED"], available: true,
+      origin: "WH-01", destination: "DL-05"
+    }
+  ],
+  post_action_readings: [
+    { temperature_c: 7.5 }, { temperature_c: 6.8 }, { temperature_c: 6.2 }
+  ]
+};
 
 const nav = [
-  ["Overview", LayoutDashboard],
-  ["Batches", Package],
-  ["Fleet", Truck],
-  ["AI agents", Activity],
-  ["Approvals", ClipboardCheck]
+  ["Overview", LayoutDashboard], ["Batches", Package], ["Fleet", Truck],
+  ["Warehouses", Warehouse], ["AI agents", Activity], ["Approvals", ClipboardCheck]
 ];
+const tone = value =>
+  /CRITICAL|HIGH|REQUIRED|ALERT|EXCURSION|FAILURE/i.test(value || "") ? "warning" :
+  /LOW|VERIFIED|COMPLETE|STABLE|NORMAL|DELIVERED/i.test(value || "") ? "success" : "neutral";
 
-function Status({ children, tone = "neutral" }) {
-  return <span className={`status status-${tone}`}>{children}</span>;
+function Tag({ children, kind = "neutral" }) {
+  return <span className={`status status-${kind}`}>{children}</span>;
 }
-
-function Metric({ value, label, note }) {
-  return <section className="metric">
-    <div className="metric-value">{value}</div>
-    <div className="metric-label">{label}</div>
-    {note && <div className="metric-note">{note}</div>}
-  </section>;
+function Metric({ v, l, n }) {
+  return <section className="metric"><div className="metric-value">{v ?? "—"}</div><div className="metric-label">{l}</div><div className="metric-note">{n || ""}</div></section>;
+}
+function DataTable({ headers, rows, empty }) {
+  return <div className="table-scroll"><table><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead>
+    <tbody>{rows.length ? rows : <tr><td colSpan={headers.length}>{empty}</td></tr>}</tbody></table></div>;
 }
 
 export default function App() {
   const [page, setPage] = useState("Overview");
-  const [mobileNav, setMobileNav] = useState(false);
-  const [apiStatus, setApiStatus] = useState("checking");
-  const [selectedBatch, setSelectedBatch] = useState("B-003");
-  const [riskFilter, setRiskFilter] = useState("All");
-  const [threadId, setThreadId] = useState("");
-  const [workflow, setWorkflow] = useState(null);
-  const [workflowError, setWorkflowError] = useState("");
-  const [decisionNote, setDecisionNote] = useState("Recovery plan reviewed and approved by operator");
+  const [mobile, setMobile] = useState(false);
+  const [api, setApi] = useState("checking");
+  const [thread, setThread] = useState("batch-demo-20");
+  const [wf, setWf] = useState(null);
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("Recovery plan reviewed and approved by operator");
   const [busy, setBusy] = useState(false);
+  const [simStatus, setSimStatus] = useState(null);
+  const [fleet, setFleet] = useState([]);
+  const [warehouses, setWarehouses] = useState([]);
+  const [batches, setBatches] = useState([]);
+  const [incidents, setIncidents] = useState([]);
+  const [truckReadings, setTruckReadings] = useState([]);
+
+  async function request(path, options) {
+    const response = await fetch(API + path, options);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = Array.isArray(body.detail) ? body.detail.map(x => x.msg).join("; ") : body.detail;
+      throw new Error(detail || `Request failed (${response.status})`);
+    }
+    return body;
+  }
+
+  async function loadSimulationData() {
+    const [status, fleetData, warehouseData, batchData, incidentData, telemetryData] =
+      await Promise.all([
+        request("/api/v1/simulation/status"),
+        request("/api/v1/fleet"),
+        request("/api/v1/warehouses"),
+        request("/api/v1/batches"),
+        request("/api/v1/incidents"),
+        request("/api/v1/telemetry/trucks?limit=5000")
+      ]);
+    setSimStatus(status);
+    setFleet(fleetData.items || []);
+    setWarehouses(warehouseData.items || []);
+    setBatches(batchData.items || []);
+    setIncidents(incidentData.items || []);
+    setTruckReadings(telemetryData.items || []);
+  }
 
   useEffect(() => {
-    fetch(`${API_BASE}/health`)
-      .then(r => { if (!r.ok) throw new Error("API unavailable"); return r.json(); })
-      .then(() => setApiStatus("online"))
-      .catch(() => setApiStatus("offline"));
+    request("/health").then(() => {
+      setApi("online");
+      return loadSimulationData();
+    }).catch(() => setApi("offline"));
   }, []);
 
-  const filteredBatches = useMemo(
-    () => batches.filter(b => riskFilter === "All" || b.risk === riskFilter),
-    [riskFilter]
-  );
+  const d = wf?.data || {};
+  const risk = d.risk_assessment || {};
+  const priority = d.prioritisation?.[0];
+  const plan = d.recovery_plan || {};
+  const choice = plan.selected_option;
+  const alternatives = plan.alternatives || [];
+  const status = wf?.workflow_status || d.workflow_status || "No workflow loaded";
+  const waiting = status === "AWAITING_OPERATOR_APPROVAL";
 
-  async function loadWorkflow() {
-    if (!threadId.trim()) return;
-    setBusy(true); setWorkflowError(""); setWorkflow(null);
+  const chartData = useMemo(() => {
+    const byTime = new Map();
+    for (const row of truckReadings) {
+      const key = row.time_min;
+      if (!byTime.has(key)) byTime.set(key, { time: `${Number(key).toFixed(0)} min` });
+      byTime.get(key)[row.truck_id] = row.temperature_c;
+    }
+    return [...byTime.values()].sort((a, b) =>
+      Number.parseFloat(a.time) - Number.parseFloat(b.time)
+    );
+  }, [truckReadings]);
+
+  async function runWorkflow(kind, approved) {
+    setBusy(true); setError("");
     try {
-      const response = await fetch(`${API_BASE}/api/v1/workflows/${encodeURIComponent(threadId.trim())}`);
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.detail || "Could not load workflow");
-      setWorkflow(body);
-    } catch (err) {
-      setWorkflowError(err.message || "Unable to reach the API");
-    } finally { setBusy(false); }
+      if (!thread.trim()) throw new Error("Enter a workflow thread ID.");
+      let body;
+      if (kind === "start") {
+        body = await request(`/api/v1/workflows/${encodeURIComponent(thread)}/start`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } else if (kind === "load") {
+        body = await request(`/api/v1/workflows/${encodeURIComponent(thread)}`);
+      } else {
+        body = await request(`/api/v1/workflows/${encodeURIComponent(thread)}/decision`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ approved, note })
+        });
+      }
+      setWf(body);
+      if (kind === "start") setPage("Overview");
+    } catch (e) {
+      setError(e.message || "API request failed");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  async function submitDecision(approved) {
-    if (!threadId.trim()) return;
-    setBusy(true); setWorkflowError("");
+  async function startSimulation() {
+    setBusy(true); setError("");
     try {
-      const response = await fetch(`${API_BASE}/api/v1/workflows/${encodeURIComponent(threadId.trim())}/decision`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ approved, note: decisionNote })
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.detail || "Decision could not be submitted");
-      setWorkflow(body);
-    } catch (err) {
-      setWorkflowError(err.message || "Unable to submit decision");
-    } finally { setBusy(false); }
+      await request("/api/v1/simulation/start", { method: "POST" });
+      await loadSimulationData();
+    } catch (e) {
+      setError(e.message || "Simulation could not start");
+    } finally {
+      setBusy(false);
+    }
   }
+
+  async function refreshSimulation() {
+    setBusy(true); setError("");
+    try { await loadSimulationData(); }
+    catch (e) { setError(e.message || "Could not refresh simulation data"); }
+    finally { setBusy(false); }
+  }
+
+  const pageDescription = {
+    Overview: "Operational summary backed by recorded SimPy telemetry.",
+    Batches: "All simulated pharmaceutical batches and their exposure history.",
+    Fleet: "Three refrigerated vehicles and their recorded telemetry.",
+    Warehouses: "Warehouse temperature, refrigeration and capacity monitoring.",
+    "AI agents": "Agent workflow trace from the human-approved recovery workflow.",
+    Approvals: "Start or load a workflow and review its recovery decision."
+  };
 
   return <div className="app-shell">
-    <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
+    <aside className={`sidebar ${mobile ? "sidebar-open" : ""}`}>
       <div className="brand">
         <div className="brand-mark"><Warehouse size={19} /></div>
         <div><strong>ColdChain Guardian</strong><small>PHARMACEUTICAL LOGISTICS</small></div>
-        <button className="mobile-close" onClick={() => setMobileNav(false)}><X size={18}/></button>
+        <button className="mobile-close" onClick={() => setMobile(false)}><X size={18} /></button>
       </div>
       <div className="nav-caption">WORKSPACE</div>
-      <nav>
-        {nav.map(([label, Icon]) => <button key={label} className={`nav-item ${page === label ? "active" : ""}`}
-          onClick={() => { setPage(label); setMobileNav(false); }}>
-          <Icon size={17}/><span>{label}</span>{page === label && <ChevronRight size={15} className="nav-arrow"/>}
-        </button>)}
-      </nav>
+      <nav>{nav.map(([name, Icon]) =>
+        <button key={name} className={`nav-item ${page === name ? "active" : ""}`}
+          onClick={() => { setPage(name); setMobile(false); }}>
+          <Icon size={17} /><span>{name}</span>{page === name && <ChevronRight size={15} className="nav-arrow" />}
+        </button>)}</nav>
       <div className="sidebar-bottom">
-        <div className="connection-label"><span className={`connection-dot ${apiStatus}`}/><span>Backend {apiStatus === "checking" ? "checking" : apiStatus}</span></div>
-        <small>ColdChain Guardian · v0.1</small>
+        <div className="connection-label"><span className={`connection-dot ${api}`} />Backend {api}</div>
+        <small>ColdChain Guardian · Day 21</small>
       </div>
     </aside>
 
     <main className="main-content">
       <header className="topbar">
-        <button className="menu-button" onClick={() => setMobileNav(true)}><Menu size={20}/></button>
+        <button className="menu-button" onClick={() => setMobile(true)}><Menu size={20} /></button>
         <div className="breadcrumb">Operations <span>/</span> {page}</div>
-        <div className="topbar-right"><span className="environment-label">SIMULATION</span><button className="icon-button" aria-label="Notifications"><Bell size={18}/></button></div>
+        <div className="topbar-right"><span className="environment-label">SIMULATION</span><Bell size={18} /></div>
       </header>
 
       <div className="page-content">
         <div className="page-heading">
-          <div><div className="eyebrow">SUNDAY, 27 DECEMBER 2026</div><h1>{page === "AI agents" ? "Agent activity" : page === "Approvals" ? "Operator approvals" : page}</h1>
-            <p>{page === "Overview" ? "A current view of your pharmaceutical cold-chain network." : page === "Batches" ? "Review inventory condition, risk and delivery status." : page === "Fleet" ? "Monitor refrigerated vehicles and active routes." : page === "AI agents" ? "Follow each stage of the multi-agent decision workflow." : "Review and respond to proposed recovery actions."}</p>
-          </div>
-          <Status tone="success">Simulation environment</Status>
+          <div><div className="eyebrow">COLD-CHAIN OPERATIONS</div><h1>{page}</h1><p>{pageDescription[page]}</p></div>
+          <Tag kind={api === "online" ? "success" : "neutral"}>{api === "online" ? "API connected" : `API ${api}`}</Tag>
         </div>
+
+        <section className="day21-toolbar panel">
+          <div className="day21-sim-copy">
+            <strong>Simulation control</strong>
+            <span>{simStatus?.completed
+              ? `Completed · ${simStatus.simulated_time_min} simulated minutes · ${simStatus.truck_readings} truck readings`
+              : simStatus?.started ? "Simulation is running." : "No telemetry run has been generated in this API session."}</span>
+          </div>
+          <div className="day21-actions">
+            <button className="primary-button" disabled={busy || api !== "online" || simStatus?.completed}
+              onClick={startSimulation}><Play size={15} /> Run simulation</button>
+            <button className="secondary-button" disabled={busy || api !== "online"}
+              onClick={refreshSimulation}><RefreshCw size={15} /> Refresh data</button>
+          </div>
+        </section>
+        {error && <div className="error-message day21-error">{error}</div>}
 
         {page === "Overview" && <>
           <div className="metric-grid">
-            <Metric value="06" label="Active batches" note="Across the network"/>
-            <Metric value="02" label="Need attention" note="Risk review required"/>
-            <Metric value="03" label="Vehicles running" note="All routes simulated"/>
-            <Metric value="02" label="Warehouse sites" note="WH-01 and WH-02"/>
+            <Metric v={fleet.length || "—"} l="Refrigerated trucks" n="Configured fleet" />
+            <Metric v={warehouses.length || "—"} l="Warehouses" n="Configured facilities" />
+            <Metric v={batches.length || "—"} l="Tracked batches" n="Seeded simulation inventory" />
+            <Metric v={incidents.length} l="Recorded incidents" n="From simulation event log" />
           </div>
-          <section className="panel chart-panel">
-            <div className="panel-heading"><div><h2>Temperature history</h2><p>Vehicle telemetry · Last 60 minutes</p></div><span className="range-label">Target range: 2–8°C</span></div>
-            <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%">
-              <LineChart data={temperatures} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
-                <CartesianGrid stroke="#ECEDE9" vertical={false}/>
-                <XAxis dataKey="time" tick={{ fill: "#858B8E", fontSize: 11 }} axisLine={false} tickLine={false}/>
-                <YAxis domain={[0, 12]} tick={{ fill: "#858B8E", fontSize: 11 }} axisLine={false} tickLine={false}/>
-                <Tooltip contentStyle={{ border: "1px solid #E4E5E1", borderRadius: 8, fontSize: 12 }}/>
-                <Line type="monotone" dataKey="tr1" name="TR-01" stroke="#657E8B" strokeWidth={2} dot={false}/>
-                <Line type="monotone" dataKey="tr2" name="TR-02" stroke="#C27A48" strokeWidth={2.5} dot={false}/>
-                <Line type="monotone" dataKey="tr3" name="TR-03" stroke="#789783" strokeWidth={2} dot={false}/>
-              </LineChart>
-            </ResponsiveContainer></div>
-            <div className="chart-legend"><span><i className="legend-blue"/>TR-01</span><span><i className="legend-orange"/>TR-02</span><span><i className="legend-green"/>TR-03</span><span className="muted">Illustrative sample telemetry</span></div>
+          <section className="panel">
+            <div className="panel-heading"><div><h2>Fleet temperature trace</h2>
+              <p>{simStatus?.completed ? "Recorded SimPy sensor readings · simulated time" : "Run the simulation to populate this chart with recorded sensor readings."}</p></div>
+              <span className="range-label">Illustrative chilled range: 2–8°C</span></div>
+            <div className="chart-wrap">
+              {chartData.length ? <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData}><CartesianGrid stroke="#ECEDE9" vertical={false} />
+                  <XAxis dataKey="time" /><YAxis domain={["auto", "auto"]} /><Tooltip />
+                  <Line dataKey="TR-01" name="TR-01" stroke="#657e8b" dot={false} connectNulls />
+                  <Line dataKey="TR-02" name="TR-02" stroke="#c27a48" dot={false} connectNulls />
+                  <Line dataKey="TR-03" name="TR-03" stroke="#789783" dot={false} connectNulls />
+                </LineChart></ResponsiveContainer> : <div className="day21-empty"><Thermometer size={22} /><span>No recorded temperature readings yet.</span></div>}
+            </div>
           </section>
           <section className="panel">
-            <div className="panel-heading"><div><h2>Recent incidents</h2><p>Events requiring operational awareness</p></div><button className="text-button" onClick={() => setPage("Batches")}>View batches</button></div>
-            <div className="incident-row"><div className="incident-icon warning"><AlertTriangle size={17}/></div><div className="incident-copy"><strong>Temperature above threshold</strong><span>TR-02 · B-003 · Simulated excursion</span></div><time>14:20</time><Status tone="warning">Review</Status></div>
-            <div className="incident-row"><div className="incident-icon neutral"><Warehouse size={17}/></div><div className="incident-copy"><strong>Warehouse monitoring cycle completed</strong><span>WH-02 · Routine sensor update</span></div><time>14:12</time><Status tone="success">Recorded</Status></div>
+            <div className="panel-heading"><div><h2>Recent incidents</h2><p>Faults and excursions from the simulation event log.</p></div></div>
+            {incidents.length ? incidents.slice(-6).reverse().map((item, i) =>
+              <div className="day21-incident" key={`${item.time_min}-${item.entity_id}-${i}`}>
+                <AlertTriangle size={16} /><div><strong>{item.event_type.replaceAll("_", " ")}</strong>
+                  <span>{item.entity_id} · {item.details}</span></div>
+                <small>{item.time_min} min</small>
+              </div>) : <p className="day21-muted">No incident records yet. Run the simulation to generate its event log.</p>}
           </section>
+          {wf && <section className="panel">
+            <div className="panel-heading"><div><h2>Recovery workflow</h2><p>Existing Day 18 operator workflow data.</p></div><Tag kind={tone(status)}>{status.replaceAll("_", " ")}</Tag></div>
+            <div className="metric-grid"><Metric v={risk.risk_score?.toFixed?.(1)} l="Risk score" n={risk.risk_level} />
+              <Metric v={priority?.priority_score?.toFixed?.(1)} l="Inventory priority" n={priority?.priority_band} />
+              <Metric v={choice?.resource_id} l="Proposed resource" n={choice?.action} />
+              <Metric v={choice?.estimated_duration_min != null ? `${choice.estimated_duration_min} min` : null} l="Estimated recovery" n={choice?.destination} /></div>
+          </section>}
         </>}
 
+        {page === "Fleet" && <section className="panel">
+          <div className="panel-heading"><div><h2>Vehicle status</h2><p>Latest recorded reading for each configured truck.</p></div><Tag kind={simStatus?.completed ? "success" : "neutral"}>{simStatus?.completed ? "Run complete" : "Awaiting simulation"}</Tag></div>
+          <DataTable headers={["Truck", "Current location", "Temperature", "Cooling", "Door", "Cargo", "Status"]}
+            rows={fleet.map(t => <tr key={t.truck_id}><td><strong>{t.truck_id}</strong><small className="day21-cell-sub">{t.name}</small></td>
+              <td><MapPin size={13} className="day21-inline-icon" />{t.location}</td>
+              <td>{Number(t.temperature_c).toFixed(2)}°C</td><td><Tag kind={t.cooling_on ? "success" : "warning"}>{t.cooling_on ? "ON" : "OFF"}</Tag></td>
+              <td>{t.door_open ? "Open" : "Closed"}</td><td>{t.load_units}/{t.capacity_units} units</td><td><Tag kind={tone(t.status)}>{t.status}</Tag></td></tr>)}
+            empty="Run the simulation to load fleet telemetry." />
+        </section>}
+
+        {page === "Warehouses" && <section className="panel">
+          <div className="panel-heading"><div><h2>Warehouse status</h2><p>Recorded temperature and inventory capacity.</p></div></div>
+          <div className="day21-card-grid">{warehouses.map(w =>
+            <article className="day21-data-card" key={w.warehouse_id}>
+              <div className="day21-card-top"><Warehouse size={19} /><Tag kind={tone(w.status)}>{w.status}</Tag></div>
+              <h3>{w.name}</h3><p>{w.warehouse_id} · {w.location}</p>
+              <div className="day21-big-value">{Number(w.temperature_c).toFixed(2)}°C</div>
+              <div className="day21-card-stats"><span>Capacity<strong>{w.used_capacity}/{w.capacity_units}</strong></span>
+                <span>Available<strong>{w.available_capacity}</strong></span>
+                <span>Refrigeration<strong>{w.refrigeration_on ? "ON" : "OFF"}</strong></span></div>
+            </article>)}</div>
+          {!warehouses.length && <p className="day21-muted">Run the simulation to load warehouse readings.</p>}
+        </section>}
+
         {page === "Batches" && <section className="panel">
-          <div className="panel-heading"><div><h2>Batch register</h2><p>Illustrative batch records for the prototype</p></div>
-            <select value={riskFilter} onChange={e => setRiskFilter(e.target.value)}><option>All</option><option>Critical</option><option>High</option><option>Low</option></select>
-          </div>
-          <div className="table-scroll"><table><thead><tr><th>Batch</th><th>Product</th><th>Asset</th><th>Temperature</th><th>Risk</th><th>Status</th><th>Updated</th></tr></thead>
-            <tbody>{filteredBatches.map(b => <tr key={b.id} className={selectedBatch === b.id ? "selected-row" : ""} onClick={() => setSelectedBatch(b.id)}>
-              <td><strong>{b.id}</strong></td><td>{b.name}</td><td>{b.asset}</td><td>{b.temperature.toFixed(1)}°C</td><td><Status tone={b.risk === "Critical" ? "warning" : b.risk === "High" ? "high" : "success"}>{b.risk}</Status></td><td>{b.status}</td><td>{b.updated}</td>
-            </tr>)}</tbody></table></div>
-          <div className="selected-detail"><strong>Selected batch: {selectedBatch}</strong><span>Batch detail panel is planned for the next frontend iteration.</span></div>
+          <div className="panel-heading"><div><h2>Batch inventory</h2><p>All seeded batches, including delivered batches, with recorded exposure.</p></div></div>
+          <DataTable headers={["Batch", "Product", "Qty", "Destination", "Status", "Exposure", "Excursion"]}
+            rows={batches.map(b => <tr key={b.batch_id}><td><strong>{b.batch_id}</strong></td><td>{b.product_type}</td>
+              <td>{b.quantity}</td><td>{b.destination_id}</td><td><Tag kind={tone(b.status)}>{b.status}</Tag></td>
+              <td>{Number(b.cumulative_exposure_c_min).toFixed(2)} °C·min</td>
+              <td>{Number(b.excursion_minutes).toFixed(1)} min</td></tr>)}
+            empty="Run the simulation to load batch data." />
         </section>}
 
-        {page === "Fleet" && <section className="panel"><div className="panel-heading"><div><h2>Vehicle register</h2><p>Refrigerated fleet status</p></div></div>
-          {[["TR-01","WH-01 → DL-02","7.2°C","Operational","success"],["TR-02","WH-01 → DL-05","10.0°C","Temperature alert","warning"],["TR-03","WH-02 → DL-04","5.1°C","Operational","success"]].map(v => <div className="fleet-row" key={v[0]}><div className="fleet-symbol"><Truck size={19}/></div><div className="fleet-copy"><strong>{v[0]}</strong><span>{v[1]}</span></div><strong className="fleet-temp">{v[2]}</strong><Status tone={v[4]}>{v[3]}</Status></div>)}
-        </section>}
-
-        {page === "AI agents" && <section className="panel"><div className="panel-heading"><div><h2>Workflow stages</h2><p>LangGraph multi-agent pipeline</p></div></div>
-          {["Monitoring Agent","Temperature Risk Assessment","Inventory Prioritisation","Recovery Planning","Execution & Verification"].map((name, i) => <div className="agent-row" key={name}><span className="agent-number">0{i+1}</span><div className="agent-copy"><strong>{name}</strong><span>{["Collects sensor telemetry","Evaluates batch risk and exposure","Ranks vulnerable inventory","Checks recovery options and constraints","Runs approved recovery and verifies readings"][i]}</span></div><Status tone={i === 4 ? "warning" : "success"}>{i === 4 ? "Approval gated" : "Implemented"}</Status></div>)}
+        {page === "AI agents" && <section className="panel">
+          <div className="panel-heading"><div><h2>Workflow execution trace</h2><p>Stages reported by LangGraph.</p></div></div>
+          {wf ? (wf.trace || d.trace || []).map((stage, i) =>
+            <div className="agent-row" key={`${stage}-${i}`}><span className="agent-number">0{i + 1}</span>
+              <div className="agent-copy"><strong>{stage.replaceAll("_", " ")}</strong><span>Reported by backend workflow</span></div>
+              <Tag kind="success">Completed</Tag></div>) : <p>Load a workflow from Approvals to display its execution trace.</p>}
         </section>}
 
         {page === "Approvals" && <section className="panel approval-panel">
-          <div className="panel-heading"><div><h2>Recovery decision</h2><p>Connect to an existing paused workflow by its thread ID.</p></div><Status tone="warning">Operator action</Status></div>
+          <div className="panel-heading"><div><h2>Workflow controls</h2><p>Start the sample scenario or load a workflow by thread ID.</p></div>
+            <Tag kind={waiting ? "warning" : "neutral"}>{waiting ? "Decision required" : "Workflow control"}</Tag></div>
           <label className="field-label" htmlFor="thread">Workflow thread ID</label>
-          <div className="lookup-row"><input id="thread" value={threadId} onChange={e => setThreadId(e.target.value)} placeholder="e.g. batch-demo-18-real"/><button className="primary-button" onClick={loadWorkflow} disabled={busy || !threadId.trim()}><RefreshCw size={15}/> Load workflow</button></div>
-          {workflowError && <div className="error-message">{workflowError}</div>}
-          {workflow && <div className="workflow-result"><div className="result-heading"><strong>Workflow response</strong><Status tone="success">Loaded</Status></div><pre>{JSON.stringify(workflow, null, 2)}</pre></div>}
-          <div className="approval-note"><strong>API connection</strong><span>Approval actions call the Day 18 endpoint and require a valid paused workflow thread. No demo approval is sent automatically.</span></div>
+          <input id="thread" value={thread} onChange={e => setThread(e.target.value)} placeholder="e.g. batch-demo-20" />
+          <div className="decision-actions">
+            <button className="primary-button" disabled={busy || api !== "online"} onClick={() => runWorkflow("start")}><Activity size={15} /> Start sample workflow</button>
+            <button className="secondary-button" disabled={busy || api !== "online"} onClick={() => runWorkflow("load")}><RefreshCw size={15} /> Load existing</button>
+          </div>
+          {wf && <div className="workflow-result">
+            <div className="result-heading"><strong>{d.batch_id || wf.thread_id}</strong><Tag kind={tone(status)}>{status.replaceAll("_", " ")}</Tag></div>
+            {choice && <div className="approval-summary">{[
+              ["Proposed action", `${choice.action} · ${choice.resource_id}`],
+              ["Destination", choice.destination], ["Estimated duration", `${choice.estimated_duration_min} min`],
+              ["Risk reduction estimate", choice.risk_reduction_score]
+            ].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value ?? "—"}</strong></div>)}</div>}
+            {alternatives.map((alternative, i) => <div className="alternative-row" key={i}>
+              <span>{alternative.resource_id} · {alternative.action}</span><Tag kind={alternative.feasible ? "success" : "warning"}>{alternative.feasible ? "Feasible" : "Rejected"}</Tag>
+              <small>{(alternative.reasons || []).join(" ")}</small></div>)}
+          </div>}
           <label className="field-label" htmlFor="note">Decision note</label>
-          <textarea id="note" value={decisionNote} onChange={e => setDecisionNote(e.target.value)} rows={3}/>
-          <div className="decision-actions"><button className="primary-button" disabled={busy || !threadId.trim()} onClick={() => submitDecision(true)}><CheckCircle2 size={16}/> Approve recovery</button><button className="secondary-button" disabled={busy || !threadId.trim()} onClick={() => submitDecision(false)}>Reject recovery</button></div>
-          <p className="help-text">Only use this with a workflow that is currently waiting for an operator decision.</p>
+          <textarea id="note" rows={3} value={note} onChange={e => setNote(e.target.value)} />
+          <div className="decision-actions">
+            <button className="primary-button" disabled={busy || !wf || !waiting} onClick={() => runWorkflow("decision", true)}><CheckCircle2 size={16} /> Approve recovery</button>
+            <button className="secondary-button" disabled={busy || !wf || !waiting} onClick={() => runWorkflow("decision", false)}>Reject recovery</button>
+          </div>
+          <p className="help-text">Approval resumes the paused simulated workflow. It does not control real refrigeration equipment or release/discard pharmaceutical stock.</p>
         </section>}
-        <footer>ColdChain Guardian <span>·</span> Prototype build · Sample dashboard values are illustrative</footer>
+
+        <footer>ColdChain Guardian · Day 21 · Recorded data from the SimPy software simulation; no physical sensors are connected.</footer>
       </div>
     </main>
   </div>;

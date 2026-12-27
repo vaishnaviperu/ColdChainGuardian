@@ -22,6 +22,13 @@ class ColdChainSimulation:
         self.rng = np.random.default_rng(seed)
         self.env = simpy.Environment()
         self.network = LogisticsNetwork()
+        # Keep references to every seeded batch, including batches later loaded
+        # onto trucks or delivered and removed from their original container.
+        self.all_batches = {
+            batch.batch_id: batch
+            for warehouse in self.network.warehouses.values()
+            for batch in warehouse.batches
+        }
         self.logger = EventLogger()
         self.route_planner = RoutePlanner()
         self.cargo_manager = CargoManager(self.network, self.logger)
@@ -46,6 +53,8 @@ class ColdChainSimulation:
         }
         self.output_dir = output_dir or Path("outputs")
         self._load_initial_cargo()
+        self._started = False
+        self._completed = False
 
     @property
     def events(self):
@@ -184,7 +193,11 @@ class ColdChainSimulation:
             ambient_c=self.ambient_temperature(self.env.now),
         )
 
-    def run(self, until_minute: int = 180) -> None:
+    def start(self, until_minute: int = 180) -> None:
+        """Run the deterministic simulation once and retain its recorded telemetry."""
+        if self._started:
+            return
+        self._started = True
         for truck in self.network.trucks.values():
             self.env.process(TruckProcess(self.env, truck, self).run())
         for warehouse in self.network.warehouses.values():
@@ -203,13 +216,19 @@ class ColdChainSimulation:
         )
         self.logger.event(
             self.env.now, "NETWORK", "SIMULATION_STARTED",
-            "Day 4 thermal dynamics and exposure simulation started",
+            "Day 21 telemetry-enabled cold-chain simulation started",
         )
         self.env.run(until=until_minute)
         self.logger.event(
             self.env.now, "NETWORK", "SIMULATION_ENDED",
             f"Simulation stopped at minute {until_minute}",
         )
+        self._completed = True
+        self.export_logs()
+
+    def run(self, until_minute: int = 180) -> None:
+        """Backward-compatible entry point used by the original CLI."""
+        self.start(until_minute=until_minute)
 
     def export_logs(self) -> None:
         self.logger.export(self.output_dir)

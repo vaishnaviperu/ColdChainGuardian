@@ -1,0 +1,15 @@
+.day21-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px;padding:16px 18px}
+.day21-sim-copy{display:flex;flex-direction:column;gap:5px}.day21-sim-copy strong{font-size:14px;color:#303b3e}.day21-sim-copy span,.day21-muted{font-size:12px;color:#7c8584}
+.day21-actions{display:flex;gap:9px;flex-wrap:wrap}.day21-error{margin:0 0 16px}
+.day21-empty{height:100%;min-height:210px;display:flex;align-items:center;justify-content:center;gap:10px;color:#858d8b;font-size:13px}
+.day21-incident{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid #eff0ed;color:#b9784b}
+.day21-incident div{display:flex;flex-direction:column;gap:4px;color:#354144}.day21-incident strong{font-size:12px}.day21-incident span,.day21-incident small{font-size:11px;color:#7c8584;line-height:1.5}
+.day21-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.day21-data-card{border:1px solid #eceee9;border-radius:12px;padding:17px;background:#fff}
+.day21-card-top{display:flex;justify-content:space-between;align-items:center;color:#bb8057}
+.day21-data-card h3{font-size:15px;margin:14px 0 4px;color:#303b3e}.day21-data-card p{font-size:11px;color:#828b88;margin:0}
+.day21-big-value{font-size:28px;font-weight:650;letter-spacing:-1px;color:#3c4d51;margin:18px 0}
+.day21-card-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid #eff0ed}
+.day21-card-stats span{font-size:10px;color:#858d8b;display:flex;flex-direction:column;gap:5px}.day21-card-stats strong{font-size:12px;color:#3d494b}
+.day21-cell-sub{display:block;font-size:10px;color:#89918e;margin-top:3px}.day21-inline-icon{vertical-align:-2px;margin-right:4px;color:#b77b53}
+@media(max-width:760px){.day21-toolbar{align-items:flex-start;flex-direction:column}.day21-card-grid{grid-template-columns:1fr}.day21-card-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.day21-incident{grid-template-columns:18px 1fr}.day21-incident small{grid-column:2}}
