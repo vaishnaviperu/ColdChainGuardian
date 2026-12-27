@@ -1,0 +1,42 @@
+import csv
+from pathlib import Path
+from typing import Any
+
+
+class EventLogger:
+    def __init__(self) -> None:
+        self.events: list[dict[str, Any]] = []
+        self.sensor_readings: list[dict[str, Any]] = []
+
+    def event(self, time_min: float, entity_id: str, event_type: str, details: str) -> None:
+        self.events.append({
+            "time_min": round(time_min, 2),
+            "entity_id": entity_id,
+            "event_type": event_type,
+            "details": details,
+        })
+
+    def sensor(self, time_min: float, truck_id: str, temperature_c: float,
+               cooling_on: bool, location: str, ambient_c: float) -> None:
+        self.sensor_readings.append({
+            "time_min": round(time_min, 2),
+            "truck_id": truck_id,
+            "temperature_c": temperature_c,
+            "cooling_on": cooling_on,
+            "location": location,
+            "ambient_temperature_c": ambient_c,
+        })
+
+    @staticmethod
+    def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+        if not rows:
+            return
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def export(self, output_dir: Path) -> None:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        self._write_csv(output_dir / "events.csv", self.events)
+        self._write_csv(output_dir / "sensor_readings.csv", self.sensor_readings)
