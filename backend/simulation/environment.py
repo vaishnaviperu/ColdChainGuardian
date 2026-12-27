@@ -4,6 +4,8 @@ import numpy as np
 import simpy
 
 from backend.config import SimulationConfig
+from backend.optimization.route_planner import RoutePlanner
+from backend.simulation.cargo_manager import CargoManager
 from backend.simulation.fault_injector import FaultInjector
 from backend.simulation.logger import EventLogger
 from backend.simulation.network import LogisticsNetwork
@@ -18,6 +20,9 @@ class ColdChainSimulation:
         self.env = simpy.Environment()
         self.network = LogisticsNetwork()
         self.logger = EventLogger()
+        self.route_planner = RoutePlanner()
+        self.cargo_manager = CargoManager(self.network, self.logger)
+
         self.thermal_models = {
             truck_id: ThermalModel(
                 ambient_temperature_c=self.config.ambient_temperature_c,
@@ -28,6 +33,8 @@ class ColdChainSimulation:
         }
         self.output_dir = output_dir or Path("outputs")
 
+        self._load_initial_cargo()
+
     @property
     def events(self):
         return self.logger.events
@@ -36,17 +43,16 @@ class ColdChainSimulation:
     def sensor_readings(self):
         return self.logger.sensor_readings
 
-    def travel_minutes(self, origin: str, destination: str) -> int:
-        # Synthetic travel durations for the first simulation day.
-        # Day 2 will replace this lookup with a route graph and travel-time model.
-        durations = {
-            ("WH-01", "DL-01"): 25,
-            ("WH-01", "DL-02"): 35,
-            ("WH-01", "DL-03"): 30,
-            ("DL-03", "DL-04"): 25,
-            ("WH-02", "DL-05"): 40,
-        }
-        return durations.get((origin, destination), 30)
+    def _load_initial_cargo(self) -> None:
+        for truck in self.network.trucks.values():
+            loaded = self.cargo_manager.load_eligible_batches(
+                truck, time_min=self.env.now
+            )
+            self.logger.event(
+                self.env.now, truck.truck_id, "CARGO_MANIFEST_CREATED",
+                f"Loaded batches: {', '.join(loaded) if loaded else 'none'}; "
+                f"load={truck.load_units}/{truck.capacity_units} units",
+            )
 
     def update_truck_temperature(self, truck, duration_minutes: int) -> None:
         model = self.thermal_models[truck.truck_id]
@@ -78,7 +84,6 @@ class ColdChainSimulation:
             self.env.process(TruckProcess(self.env, truck, self).run())
 
         injector = FaultInjector(self.env, self)
-        # Scripted scenario: truck 2 loses refrigeration, then recovers.
         self.env.process(
             injector.refrigeration_failure(
                 truck_id="TR-02", start_minute=20, duration_minutes=40
@@ -86,7 +91,7 @@ class ColdChainSimulation:
         )
         self.logger.event(
             self.env.now, "NETWORK", "SIMULATION_STARTED",
-            "Day 1 cold-chain network simulation started",
+            "Day 2 logistics network simulation started",
         )
         self.env.run(until=until_minute)
         self.logger.event(

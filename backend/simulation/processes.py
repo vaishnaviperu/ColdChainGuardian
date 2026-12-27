@@ -1,6 +1,3 @@
-import simpy
-
-
 class TruckProcess:
     def __init__(self, env, truck, simulation) -> None:
         self.env = env
@@ -8,19 +5,21 @@ class TruckProcess:
         self.simulation = simulation
 
     def run(self):
-        step = self.simulation.config.step_minutes
-        route = self.truck.route
-
-        # Sensor observation at the initial depot.
         self.simulation.record_truck_sensor(self.truck)
-        for destination_id in route:
-            travel_remaining = self.simulation.travel_minutes(self.truck.location, destination_id)
+
+        for destination_id in self.truck.route:
+            route_result = self.simulation.route_planner.plan(
+                self.truck.location, destination_id
+            )
             self.simulation.logger.event(
                 self.env.now, self.truck.truck_id, "DEPARTURE",
-                f"Departed {self.truck.location} for {destination_id}; "
-                f"estimated travel={travel_remaining} minutes",
+                f"Route={' -> '.join(route_result.nodes)}; "
+                f"distance={route_result.distance_km:.1f} km; "
+                f"estimated travel={route_result.travel_minutes} min",
             )
 
+            travel_remaining = route_result.travel_minutes
+            step = self.simulation.config.step_minutes
             while travel_remaining > 0:
                 interval = min(step, travel_remaining)
                 yield self.env.timeout(interval)
@@ -33,6 +32,9 @@ class TruckProcess:
             self.simulation.logger.event(
                 self.env.now, self.truck.truck_id, "ARRIVAL",
                 f"Arrived at {destination_id}",
+            )
+            self.simulation.cargo_manager.deliver_for_location(
+                self.truck, destination_id, self.env.now
             )
 
         self.simulation.logger.event(

@@ -10,7 +10,8 @@ class InventoryBatch:
     warehouse_id: str
     destination_id: str
     priority: int = 1
-    status: str = "IN_TRANSIT"
+    status: str = "STORED"
+    assigned_truck_id: Optional[str] = None
 
 
 @dataclass
@@ -21,6 +22,14 @@ class Warehouse:
     capacity_units: int
     temperature_c: float = 5.0
     batches: list[InventoryBatch] = field(default_factory=list)
+
+    @property
+    def used_capacity(self) -> int:
+        return sum(batch.quantity for batch in self.batches if batch.status == "STORED")
+
+    @property
+    def available_capacity(self) -> int:
+        return self.capacity_units - self.used_capacity
 
 
 @dataclass
@@ -42,3 +51,13 @@ class Truck:
     refrigeration_status: str = "NORMAL"
     current_stop_index: int = 0
     active_fault: Optional[str] = None
+    temperature_band: str = "CHILLED"
+    cargo: list[InventoryBatch] = field(default_factory=list)
+
+    @property
+    def load_units(self) -> int:
+        return sum(batch.quantity for batch in self.cargo if batch.status == "LOADED")
+
+    @property
+    def remaining_capacity(self) -> int:
+        return self.capacity_units - self.load_units

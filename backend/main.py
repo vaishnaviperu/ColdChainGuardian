@@ -12,17 +12,27 @@ def main() -> None:
     simulation.run(until_minute=180)
     simulation.export_logs()
 
-    print("\\n=== ColdChain Guardian: Day 1 run complete ===")
+    print("\n=== ColdChain Guardian: Day 2 run complete ===")
     print(f"Simulated time: {simulation.env.now:.0f} minutes")
     print(f"Sensor readings: {len(simulation.sensor_readings)}")
     print(f"Events recorded: {len(simulation.events)}")
-    print(f"Output directory: {output_dir}")
+    print("\n--- Truck manifests ---")
     for truck in simulation.network.trucks.values():
         print(
-            f"{truck.truck_id}: location={truck.location}, "
-            f"temperature={truck.temperature_c:.2f}°C, "
-            f"cooling={'ON' if truck.cooling_on else 'OFF'}"
+            f"{truck.truck_id}: delivered location={truck.location}, "
+            f"load={truck.load_units}/{truck.capacity_units}, "
+            f"remaining={truck.remaining_capacity}, "
+            f"temperature={truck.temperature_c:.2f}°C"
         )
+    print("\n--- Batch statuses ---")
+    for warehouse in simulation.network.warehouses.values():
+        for batch in warehouse.batches:
+            print(
+                f"{batch.batch_id}: {batch.status}, "
+                f"destination={batch.destination_id}, "
+                f"truck={batch.assigned_truck_id}"
+            )
+    print(f"\\nCSV outputs: {output_dir}")
 
 
 if __name__ == "__main__":
