@@ -35,31 +35,13 @@ SPLIT_CANDIDATES = ["split", "data_split", "dataset_split", "subset"]
 EPISODE_CANDIDATES = ["episode_id", "episode", "scenario_episode_id"]
 SCENARIO_CANDIDATES = ["scenario_label", "scenario", "fault_type"]
 FEATURE_ALIASES = {
-    "temperature": [
-        "temperature", "temp", "temperature_c", "temp_c"
-    ],
-    "ambient_temperature": [
-        "ambient_temperature", "ambient", "ambient_temp",
-        "ambient_temperature_c"
-    ],
-    "cooling_on": [
-        "cooling_on", "cooling", "refrigeration_on"
-    ],
-    "door_open": [
-        "door_open", "door", "door_open_flag"
-    ],
-    "temperature_rate": [
-        "temperature_rate", "temp_rate",
-        "temperature_change_rate", "temperature_rate_c_per_min"
-    ],
-    "rolling_mean": [
-        "rolling_mean", "rolling_temp_mean",
-        "temp_rolling_mean", "rolling_mean_3"
-    ],
-    "rolling_std": [
-        "rolling_std", "rolling_temp_std",
-        "temp_rolling_std", "rolling_std_3"
-    ],
+    "temperature": ["temperature", "temp", "temperature_c", "temp_c"],
+    "ambient_temperature": ["ambient_temperature", "ambient", "ambient_temp"],
+    "cooling_on": ["cooling_on", "cooling", "refrigeration_on"],
+    "door_open": ["door_open", "door", "door_open_flag"],
+    "temperature_rate": ["temperature_rate", "temp_rate", "temperature_change_rate"],
+    "rolling_mean": ["rolling_mean", "rolling_temp_mean", "temp_rolling_mean"],
+    "rolling_std": ["rolling_std", "rolling_temp_std", "temp_rolling_std"],
 }
 FORBIDDEN_FEATURE_TOKENS = (
     "label", "target", "episode", "scenario", "split", "injected",
