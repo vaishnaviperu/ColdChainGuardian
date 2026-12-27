@@ -1,0 +1,46 @@
+{
+  "target": "anomaly_label",
+  "features": [
+    "temperature_c",
+    "ambient_temperature_c",
+    "cooling_on",
+    "door_open",
+    "temperature_rate_c_per_min",
+    "rolling_mean_3",
+    "rolling_std_3"
+  ],
+  "selected_model": "random_forest",
+  "selection_metric": "validation_macro_f1",
+  "validation_metrics": {
+    "dummy": {
+      "accuracy": 0.8333333333333334,
+      "precision_macro": 0.4166666666666667,
+      "recall_macro": 0.5,
+      "f1_macro": 0.45454545454545453
+    },
+    "logistic_regression": {
+      "accuracy": 0.8541666666666666,
+      "precision_macro": 0.7666666666666666,
+      "recall_macro": 0.9125,
+      "f1_macro": 0.7998808814770697
+    },
+    "random_forest": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0
+    }
+  },
+  "test_metrics": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0
+  },
+  "row_counts": {
+    "train": 864,
+    "validation": 288,
+    "test": 288
+  },
+  "warning": "Synthetic educational benchmark only. The generated episodes are not independent real-world deployments; results do not establish real-world fault detection or pharmaceutical product stability."
+}

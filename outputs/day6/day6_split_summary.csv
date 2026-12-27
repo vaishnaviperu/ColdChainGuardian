@@ -1,0 +1,4 @@
+split,door_open,gradual_excursion,normal,refrigeration_failure,sensor_anomaly,sudden_excursion
+test,48,48,48,48,48,48
+train,144,144,144,144,144,144
+validation,48,48,48,48,48,48

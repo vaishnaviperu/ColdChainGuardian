@@ -12,7 +12,7 @@ def main() -> None:
     simulation.run(until_minute=180)
     simulation.export_logs()
 
-    print("\n=== ColdChain Guardian: Day 3 run complete ===")
+    print("\n=== ColdChain Guardian: Day 4 run complete ===")
     print(f"Simulated time: {simulation.env.now:.0f} minutes")
     print(f"Truck sensor readings: {len(simulation.sensor_readings)}")
     print(f"Warehouse sensor readings: {len(simulation.logger.warehouse_readings)}")

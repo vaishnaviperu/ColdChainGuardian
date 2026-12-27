@@ -1,0 +1,47 @@
+{
+  "target": "point_anomaly_label",
+  "features": [
+    "temperature_c",
+    "ambient_temperature_c",
+    "cooling_on",
+    "door_open",
+    "temperature_rate_c_per_min",
+    "rolling_mean_3",
+    "rolling_std_3"
+  ],
+  "selected_model": "random_forest",
+  "selection_metric": "validation_macro_f1",
+  "validation_metrics": {
+    "dummy": {
+      "accuracy": 0.8951388888888889,
+      "precision_macro": 0.44756944444444446,
+      "recall_macro": 0.5,
+      "f1_macro": 0.47233418834738
+    },
+    "logistic_regression": {
+      "accuracy": 0.975,
+      "precision_macro": 0.9063082801883224,
+      "recall_macro": 0.9801889652125217,
+      "f1_macro": 0.9390378708411927
+    },
+    "random_forest": {
+      "accuracy": 0.9993055555555556,
+      "precision_macro": 0.9996124031007751,
+      "recall_macro": 0.9966887417218543,
+      "f1_macro": 0.9981449968374773
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.9972222222222222,
+    "precision_macro": 0.998473282442748,
+    "recall_macro": 0.9850746268656716,
+    "f1_macro": 0.9916597164303587
+  },
+  "episode_counts": {
+    "train": 48,
+    "validation": 12,
+    "test": 12
+  },
+  "test_rows": 1440,
+  "caution": "Synthetic proof-of-concept only. The point label combines configured temperature excursions and injected sensor spikes. It does not diagnose root cause or establish product damage."
+}

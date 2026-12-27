@@ -1,0 +1,17 @@
+column,dtype,missing_values,unique_values
+sample_id,int64,0,1440
+episode_id,str,0,6
+time_min,int64,0,240
+asset_type,str,0,2
+asset_id,str,0,5
+temperature_c,float64,0,1187
+ambient_temperature_c,float64,0,6
+cooling_on,int64,0,2
+door_open,int64,0,2
+temperature_rate_c_per_min,float64,0,688
+rolling_mean_3,float64,0,1134
+rolling_std_3,float64,0,329
+outside_illustrative_range,int64,0,2
+scenario_label,str,0,6
+anomaly_label,int64,0,2
+excursion_label,int64,0,2
