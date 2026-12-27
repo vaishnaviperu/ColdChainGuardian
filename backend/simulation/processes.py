@@ -33,6 +33,15 @@ class TruckProcess:
                 self.env.now, self.truck.truck_id, "ARRIVAL",
                 f"Arrived at {destination_id}",
             )
+
+            # Simulate unloading with the cargo door open.
+            self.truck.door_open = True
+            door_duration = self.simulation.config.door_open_duration_minutes
+            yield self.env.timeout(door_duration)
+            self.simulation.update_truck_temperature(self.truck, door_duration)
+            self.simulation.record_truck_sensor(self.truck)
+            self.truck.door_open = False
+
             self.simulation.cargo_manager.deliver_for_location(
                 self.truck, destination_id, self.env.now
             )

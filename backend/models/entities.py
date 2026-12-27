@@ -14,6 +14,11 @@ class InventoryBatch:
     assigned_truck_id: Optional[str] = None
     reserved_by: Optional[str] = None
     delivery_deadline_minute: Optional[int] = None
+    cumulative_exposure_c_min: float = 0.0
+    excursion_minutes: float = 0.0
+    max_observed_temp_c: Optional[float] = None
+    min_observed_temp_c: Optional[float] = None
+    temperature_status: str = "NORMAL"
 
 
 @dataclass
@@ -25,6 +30,7 @@ class Warehouse:
     temperature_c: float = 5.0
     batches: list[InventoryBatch] = field(default_factory=list)
     refrigeration_on: bool = True
+    active_fault: Optional[str] = None
 
     @property
     def used_capacity(self) -> int:
@@ -59,6 +65,7 @@ class Truck:
     active_fault: Optional[str] = None
     temperature_band: str = "CHILLED"
     cargo: list[InventoryBatch] = field(default_factory=list)
+    door_open: bool = False
 
     @property
     def load_units(self) -> int:
