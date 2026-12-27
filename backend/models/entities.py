@@ -12,6 +12,8 @@ class InventoryBatch:
     priority: int = 1
     status: str = "STORED"
     assigned_truck_id: Optional[str] = None
+    reserved_by: Optional[str] = None
+    delivery_deadline_minute: Optional[int] = None
 
 
 @dataclass
@@ -22,10 +24,14 @@ class Warehouse:
     capacity_units: int
     temperature_c: float = 5.0
     batches: list[InventoryBatch] = field(default_factory=list)
+    refrigeration_on: bool = True
 
     @property
     def used_capacity(self) -> int:
-        return sum(batch.quantity for batch in self.batches if batch.status == "STORED")
+        return sum(
+            batch.quantity for batch in self.batches
+            if batch.status in {"STORED", "RESERVED"}
+        )
 
     @property
     def available_capacity(self) -> int:

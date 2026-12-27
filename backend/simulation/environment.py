@@ -7,10 +7,12 @@ from backend.config import SimulationConfig
 from backend.optimization.route_planner import RoutePlanner
 from backend.simulation.cargo_manager import CargoManager
 from backend.simulation.fault_injector import FaultInjector
+from backend.simulation.inventory_manager import InventoryManager
 from backend.simulation.logger import EventLogger
 from backend.simulation.network import LogisticsNetwork
 from backend.simulation.processes import TruckProcess
 from backend.simulation.thermal_model import ThermalModel
+from backend.simulation.warehouse_process import WarehouseProcess
 
 
 class ColdChainSimulation:
@@ -22,6 +24,7 @@ class ColdChainSimulation:
         self.logger = EventLogger()
         self.route_planner = RoutePlanner()
         self.cargo_manager = CargoManager(self.network, self.logger)
+        self.inventory_manager = InventoryManager(self.network, self.logger)
 
         self.thermal_models = {
             truck_id: ThermalModel(
@@ -32,7 +35,6 @@ class ColdChainSimulation:
             for truck_id in self.network.trucks
         }
         self.output_dir = output_dir or Path("outputs")
-
         self._load_initial_cargo()
 
     @property
@@ -79,9 +81,21 @@ class ColdChainSimulation:
             ambient_c=self.config.ambient_temperature_c,
         )
 
+    def record_warehouse_sensor(self, warehouse) -> None:
+        self.logger.warehouse_sensor(
+            time_min=self.env.now,
+            warehouse_id=warehouse.warehouse_id,
+            temperature_c=warehouse.temperature_c,
+            refrigeration_on=warehouse.refrigeration_on,
+        )
+
     def run(self, until_minute: int = 180) -> None:
         for truck in self.network.trucks.values():
             self.env.process(TruckProcess(self.env, truck, self).run())
+        for warehouse in self.network.warehouses.values():
+            self.env.process(
+                WarehouseProcess(self.env, warehouse, self).run()
+            )
 
         injector = FaultInjector(self.env, self)
         self.env.process(
@@ -91,7 +105,7 @@ class ColdChainSimulation:
         )
         self.logger.event(
             self.env.now, "NETWORK", "SIMULATION_STARTED",
-            "Day 2 logistics network simulation started",
+            "Day 3 inventory and warehouse monitoring simulation started",
         )
         self.env.run(until=until_minute)
         self.logger.event(

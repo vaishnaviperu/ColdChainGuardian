@@ -12,26 +12,29 @@ def main() -> None:
     simulation.run(until_minute=180)
     simulation.export_logs()
 
-    print("\n=== ColdChain Guardian: Day 2 run complete ===")
+    print("\n=== ColdChain Guardian: Day 3 run complete ===")
     print(f"Simulated time: {simulation.env.now:.0f} minutes")
-    print(f"Sensor readings: {len(simulation.sensor_readings)}")
+    print(f"Truck sensor readings: {len(simulation.sensor_readings)}")
+    print(f"Warehouse sensor readings: {len(simulation.logger.warehouse_readings)}")
     print(f"Events recorded: {len(simulation.events)}")
-    print("\n--- Truck manifests ---")
-    for truck in simulation.network.trucks.values():
-        print(
-            f"{truck.truck_id}: delivered location={truck.location}, "
-            f"load={truck.load_units}/{truck.capacity_units}, "
-            f"remaining={truck.remaining_capacity}, "
-            f"temperature={truck.temperature_c:.2f}°C"
-        )
-    print("\n--- Batch statuses ---")
+
+    print("\n--- Warehouse capacity ---")
     for warehouse in simulation.network.warehouses.values():
-        for batch in warehouse.batches:
-            print(
-                f"{batch.batch_id}: {batch.status}, "
-                f"destination={batch.destination_id}, "
-                f"truck={batch.assigned_truck_id}"
-            )
+        print(
+            f"{warehouse.warehouse_id}: used={warehouse.used_capacity}/"
+            f"{warehouse.capacity_units}, available={warehouse.available_capacity}, "
+            f"temperature={warehouse.temperature_c:.2f}°C"
+        )
+
+    print("\n--- Inventory status ---")
+    for row in simulation.inventory_manager.inventory_snapshot():
+        print(
+            f"{row['batch_id']}: {row['status']}, "
+            f"warehouse={row['warehouse_id']}, "
+            f"destination={row['destination_id']}, "
+            f"deadline={row['delivery_deadline_minute']}"
+        )
+
     print(f"\\nCSV outputs: {output_dir}")
 
 

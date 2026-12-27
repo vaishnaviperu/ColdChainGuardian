@@ -7,6 +7,7 @@ class EventLogger:
     def __init__(self) -> None:
         self.events: list[dict[str, Any]] = []
         self.sensor_readings: list[dict[str, Any]] = []
+        self.warehouse_readings: list[dict[str, Any]] = []
 
     def event(self, time_min: float, entity_id: str, event_type: str, details: str) -> None:
         self.events.append({
@@ -27,6 +28,15 @@ class EventLogger:
             "ambient_temperature_c": ambient_c,
         })
 
+    def warehouse_sensor(self, time_min: float, warehouse_id: str,
+                         temperature_c: float, refrigeration_on: bool) -> None:
+        self.warehouse_readings.append({
+            "time_min": round(time_min, 2),
+            "warehouse_id": warehouse_id,
+            "temperature_c": round(temperature_c, 3),
+            "refrigeration_on": refrigeration_on,
+        })
+
     @staticmethod
     def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         if not rows:
@@ -40,3 +50,4 @@ class EventLogger:
         output_dir.mkdir(parents=True, exist_ok=True)
         self._write_csv(output_dir / "events.csv", self.events)
         self._write_csv(output_dir / "sensor_readings.csv", self.sensor_readings)
+        self._write_csv(output_dir / "warehouse_readings.csv", self.warehouse_readings)

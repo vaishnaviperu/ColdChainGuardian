@@ -58,6 +58,13 @@ class CargoManager:
             if batch.status == "LOADED" and batch.destination_id == destination_id:
                 batch.status = "DELIVERED"
                 delivered_ids.append(batch.batch_id)
+                deadline = batch.delivery_deadline_minute
+                if deadline is not None:
+                    result = "ON_TIME" if time_min <= deadline else "LATE"
+                    self.logger.event(
+                        time_min, batch.batch_id, f"DELIVERY_{result}",
+                        f"Delivered at minute {time_min:.0f}; deadline minute {deadline}",
+                    )
                 self.logger.event(
                     time_min, truck.truck_id, "BATCH_DELIVERED",
                     f"{batch.batch_id}: {batch.quantity} units delivered to {destination_id}",
