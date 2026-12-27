@@ -1,0 +1,7 @@
+scenario,readings,accuracy,f1_macro,false_positives,false_negatives
+door_open,240,1.0,1.0,0,0
+gradual_excursion,240,1.0,1.0,0,0
+normal,240,1.0,1.0,0,0
+refrigeration_failure,240,1.0,1.0,0,0
+sensor_anomaly,240,0.9833333333333333,0.8845598845598845,0,4
+sudden_excursion,240,1.0,1.0,0,0

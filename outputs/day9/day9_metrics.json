@@ -1,0 +1,63 @@
+{
+  "model": "RandomForestClassifier",
+  "target": "point_anomaly_label",
+  "features": [
+    "temperature_c",
+    "ambient_temperature_c",
+    "cooling_on",
+    "door_open",
+    "temperature_rate_c_per_min",
+    "rolling_mean_3",
+    "rolling_std_3"
+  ],
+  "train_rows": 5760,
+  "test_rows": 1440,
+  "train_episodes": 48,
+  "test_episodes": 12,
+  "episode_overlap": 0,
+  "accuracy": 0.9972222222222222,
+  "precision_macro": 0.998473282442748,
+  "recall_macro": 0.9850746268656716,
+  "f1_macro": 0.9916597164303587,
+  "confusion_matrix_labels": [
+    "normal",
+    "anomaly"
+  ],
+  "confusion_matrix": [
+    [
+      1306,
+      0
+    ],
+    [
+      4,
+      130
+    ]
+  ],
+  "classification_report": {
+    "normal": {
+      "precision": 0.9969465648854962,
+      "recall": 1.0,
+      "f1-score": 0.9984709480122325,
+      "support": 1306.0
+    },
+    "anomaly": {
+      "precision": 1.0,
+      "recall": 0.9701492537313433,
+      "f1-score": 0.9848484848484849,
+      "support": 134.0
+    },
+    "accuracy": 0.9972222222222222,
+    "macro avg": {
+      "precision": 0.998473282442748,
+      "recall": 0.9850746268656716,
+      "f1-score": 0.9916597164303587,
+      "support": 1440.0
+    },
+    "weighted avg": {
+      "precision": 0.9972307039864292,
+      "recall": 0.9972222222222222,
+      "f1-score": 0.9972033021344948,
+      "support": 1440.0
+    }
+  }
+}

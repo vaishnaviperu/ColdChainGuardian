@@ -1,0 +1,8 @@
+feature,importance
+temperature_c,0.5125527442580483
+rolling_mean_3,0.3195780930073048
+cooling_on,0.09785242044629305
+rolling_std_3,0.041894616709073844
+ambient_temperature_c,0.02036550774491702
+temperature_rate_c_per_min,0.007619607025528639
+door_open,0.00013701080883430974

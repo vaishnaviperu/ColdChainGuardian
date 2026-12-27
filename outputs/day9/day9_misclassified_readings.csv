@@ -1,0 +1,5 @@
+episode_id,time_min,asset_type,asset_id,temperature_c,ambient_temperature_c,cooling_on,door_open,temperature_rate_c_per_min,rolling_mean_3,rolling_std_3,sensor_spike_injected,outside_illustrative_range,scenario_label,episode_anomaly_label,excursion_label,point_anomaly_label,split,actual_label,predicted_label,anomaly_probability,error_type
+SENSOR_ANOMALY-003,180,warehouse,TR-02-SENSOR_ANOMALY-003,7.121,25.244,1,0,-0.7368,6.827,3.699,1,0,sensor_anomaly,1,0,1,test,1,0,0.2806183574879227,false_negative
+SENSOR_ANOMALY-003,450,warehouse,TR-02-SENSOR_ANOMALY-003,7.324,25.244,1,0,-0.0036,4.519,2.431,1,0,sensor_anomaly,1,0,1,test,1,0,0.4475948717144368,false_negative
+SENSOR_ANOMALY-003,585,truck,TR-02-SENSOR_ANOMALY-003,7.582,25.244,1,0,0.0052,4.642,2.547,1,0,sensor_anomaly,1,0,1,test,1,0,0.46387938349894864,false_negative
+SENSOR_ANOMALY-006,130,warehouse,WH-01-SENSOR_ANOMALY-006,1.825,30.804,1,0,0.629,2.193,3.17,1,1,sensor_anomaly,1,1,1,test,1,0,0.4212777777777778,false_negative

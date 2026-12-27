@@ -1,0 +1,13 @@
+scenario_label,episode_id,readings,accuracy,f1,false_positives,false_negatives
+door_open,DOOR_OPEN-005,120,1.0,0.0,0,0
+door_open,DOOR_OPEN-011,120,1.0,0.0,0,0
+gradual_excursion,GRADUAL_EXCURSION-003,120,1.0,1.0,0,0
+gradual_excursion,GRADUAL_EXCURSION-007,120,1.0,1.0,0,0
+normal,NORMAL-005,120,1.0,0.0,0,0
+normal,NORMAL-006,120,1.0,0.0,0,0
+refrigeration_failure,REFRIGERATION_FAILURE-002,120,1.0,1.0,0,0
+refrigeration_failure,REFRIGERATION_FAILURE-007,120,1.0,1.0,0,0
+sensor_anomaly,SENSOR_ANOMALY-003,120,0.975,0.4,0,3
+sensor_anomaly,SENSOR_ANOMALY-006,120,0.9916666666666667,0.9230769230769231,0,1
+sudden_excursion,SUDDEN_EXCURSION-001,120,1.0,1.0,0,0
+sudden_excursion,SUDDEN_EXCURSION-008,120,1.0,1.0,0,0
