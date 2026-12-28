@@ -1,0 +1,7 @@
+shipment,actual_events,detected_events,missed_events,event_recall,alert_episodes,false_alert_episodes,redundant_alert_episodes,mean_lead_time_minutes
+S1,2,2,0,1.0,8,6,0,40.0
+S2,3,3,0,1.0,7,4,0,76.66666666666667
+S3,8,3,5,0.375,10,6,1,80.0
+S4,2,1,1,0.5,5,4,0,50.0
+S5,3,1,2,0.3333333333333333,18,17,0,40.0
+S6,3,2,1,0.6666666666666666,7,4,1,70.0
