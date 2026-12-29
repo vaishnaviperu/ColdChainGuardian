@@ -1,68 +1,71 @@
 
 # ColdChain Guardian
+
 ### Autonomous AI-Driven Cold Chain Monitoring, Risk Assessment and Recovery Planning
 
-ColdChain Guardian is a software-based intelligent cold-chain logistics platform designed to monitor simulated pharmaceutical shipments, identify temperature-related risks, and support recovery decisions through a hybrid architecture combining simulation, machine learning, optimisation and multi-agent AI.
+ColdChain Guardian is an intelligent, software-based cold-chain logistics platform designed to monitor simulated pharmaceutical shipments, identify temperature-related risks and support recovery decisions.
 
-The platform integrates environmental weather forecasts and road-network routing context into cold-chain risk assessment and recovery planning. It also provides an interactive logistics dashboard for monitoring batches, fleet operations, warehouses, AI agents and operational decisions.
+It combines discrete-event simulation, machine learning, optimisation and multi-agent AI to provide an integrated decision-support system for temperature-sensitive logistics.
 
-> **Project scope:** This is a research and simulation platform. It does not connect to physical IoT devices, control real refrigeration equipment, or make clinical or pharmaceutical product-release decisions.
+The platform incorporates environmental weather forecasts and road-network routing context into risk assessment and recovery planning. An interactive logistics dashboard provides visibility into shipment batches, fleet operations, warehouses, AI agents and operational decisions.
+
+> **Project scope:** ColdChain Guardian is a research and simulation platform. It does not connect to physical IoT devices, control real refrigeration equipment or make pharmaceutical product-release decisions.
 
 ---
 
 ## Key Features
 
-- **Cold-chain simulation:** Discrete-event simulation of refrigerated warehouses, trucks, shipments and delivery locations.
-- **Temperature monitoring:** Thermal modelling, sensor telemetry and simulated refrigeration failures.
-- **ML-based anomaly detection:** Experimental machine-learning models for identifying potential temperature anomalies.
-- **Multi-agent AI architecture:** Specialised agents for monitoring, risk assessment, inventory prioritisation, recovery planning and execution verification.
+- **Cold-chain simulation:** Simulates refrigerated warehouses, trucks, shipments and delivery locations.
+- **Temperature monitoring:** Models thermal behaviour, sensor telemetry and simulated refrigeration failures.
+- **ML-based anomaly detection:** Uses experimental machine-learning models to identify potential temperature anomalies.
+- **Multi-agent AI architecture:** Coordinates specialised agents for monitoring, risk assessment, inventory prioritisation, recovery planning and execution verification.
 - **Context-aware risk assessment:** Combines sensor-derived risk with environmental and route context.
-- **Weather intelligence:** Integrates weather forecast data for Bengaluru using Open-Meteo.
+- **Weather intelligence:** Integrates Bengaluru weather forecast data using Open-Meteo.
 - **Route intelligence:** Uses OpenStreetMap road-network data and OSRM route estimates.
-- **Recovery planning:** Evaluates recovery options using risk, deadline, capacity and operational cost considerations.
+- **Recovery planning:** Evaluates recovery options using risk reduction, delivery deadlines, capacity and operational cost.
 - **Human approval workflow:** Keeps operational recovery decisions subject to human approval.
-- **Interactive dashboard:** React-based logistics control tower with batch, fleet, warehouse, agent, approval and context intelligence views.
-- **Research analytics:** Model evaluation, temporal validation, calibration, threshold analysis and comparative recovery experiments.
+- **Interactive dashboard:** Provides batch, fleet, warehouse, AI agent, approval and context intelligence views.
+- **Research analytics:** Includes model evaluation, temporal validation, probability calibration, threshold analysis and comparative recovery experiments.
 
 ---
 
 ## System Architecture
 
 ```text
-                 COLDCHAIN GUARDIAN
-                         |
-          +--------------+--------------+
-          |                             |
-    Simulation Engine              External Context
-          |                             |
-    +-----+------+               +------+------+
-    |            |               |             |
- Warehouses    Trucks         Weather       Routing
-    |            |             API           API
-    +-----+------+               +------+------+
-          |                             |
-          +-------------+---------------+
-                        |
-                Monitoring Layer
-                        |
-               ML Anomaly Detection
-                        |
-                Multi-Agent System
-                        |
-          +-------------+-------------+
-          |             |             |
-       Risk         Inventory      Recovery
-    Assessment    Prioritisation   Planning
-          |             |             |
-          +-------------+-------------+
-                        |
-               Human Approval
-                        |
-             Execution Verification
-                        |
-                 FastAPI Backend
-                        |
-                React Dashboard
+                    COLDCHAIN GUARDIAN
+                            |
+             +--------------+--------------+
+             |                             |
+       Simulation Engine              External Context
+             |                             |
+      +------+------+               +------+------+
+      |             |               |             |
+  Warehouses      Trucks          Weather       Routing
+      |             |               API           API
+      +------+------+               +------+------+
+             |                             |
+             +-------------+---------------+
+                           |
+                    Monitoring Layer
+                           |
+                  ML Anomaly Detection
+                           |
+                   Multi-Agent System
+                           |
+             +-------------+-------------+
+             |             |             |
+           Risk         Inventory      Recovery
+        Assessment    Prioritisation   Planning
+             |             |             |
+             +-------------+-------------+
+                           |
+                    Human Approval
+                           |
+                 Execution Verification
+                           |
+                    FastAPI Backend
+                           |
+                    React Dashboard
 ```
 
 ### Multi-Agent Components
@@ -71,7 +74,7 @@ The platform integrates environmental weather forecasts and road-network routing
 |---|---|
 | Monitoring | Observes simulated shipment telemetry |
 | Risk Assessment | Evaluates temperature-related risk |
-| Context-Aware Risk | Adds weather and route context |
+| Context-Aware Risk | Incorporates weather and route context |
 | Inventory Prioritisation | Prioritises affected inventory |
 | Recovery Planning | Evaluates alternative recovery options |
 | Execution Verification | Simulates and verifies approved actions |
@@ -81,93 +84,99 @@ The platform integrates environmental weather forecasts and road-network routing
 
 ## Technology Stack
 
-**Backend and simulation**
+### Backend and Simulation
 - Python
 - FastAPI
 - SimPy
-- NumPy and Pandas
+- NumPy
+- Pandas
 - NetworkX
 - LangGraph
 
-**Machine learning and analytics**
+### Machine Learning and Analytics
 - Scikit-learn
-- Pandas
 - NumPy
+- Pandas
 - Matplotlib
 
-**Optimisation and integrations**
+### Optimisation and External Integrations
 - OR-Tools
 - Open-Meteo Weather API
 - OSRM Routing API
 - OpenStreetMap
 
-**Frontend**
+### Frontend
 - React
 - Vite
-- Tailwind CSS
+- JavaScript
+- CSS3
 - Recharts
 - Leaflet
+- React Leaflet
 
-**Testing**
+### Testing
 - Pytest
 
 ---
 
 ## Research and Experimental Work
 
-The project includes two complementary research directions.
+ColdChain Guardian includes two complementary research directions.
 
 ### 1. ML-Based Temperature Anomaly Detection
 
-An experimental ML pipeline investigates early warning and anomaly detection using shipment temperature data.
+An experimental machine-learning pipeline investigates early warning and anomaly detection using shipment temperature data.
 
 Research activities include:
+
 - Dataset profiling and preparation
 - Shipment-level validation
-- Model comparison
+- Machine-learning model comparison
 - Probability calibration
 - Decision threshold optimisation
 - Temporal validation
 - False-alert and missed-event analysis
 - Model explainability
 
+The research evaluates model behaviour beyond basic classification accuracy, including temporal generalisation and event-level performance.
+
 ### 2. Context-Aware Cold-Chain Risk and Recovery
 
-The second research direction investigates whether real-world environmental and routing context can improve risk assessment and recovery decisions compared with fixed simulation conditions.
+The second research direction investigates whether incorporating real-world environmental and routing context can improve cold-chain risk assessment and recovery decisions compared with fixed simulation conditions.
 
 The Bengaluru case study incorporates:
+
 - Weather forecast context from Open-Meteo
 - Road-network route estimates from OSRM
 - Context-aware risk assessment
 - Synthetic versus OSRM route comparison
 - Recovery feasibility analysis
 
-**Research question:**
+**Research Question**
 
 Does incorporating real-world weather and routing context improve cold-chain risk assessment and recovery decisions compared with a simulation using fixed environmental conditions?
 
-### Important data distinction
+### Important Data Distinction
 
 The ML research dataset includes strawberry transportation data. It is used as a research benchmark for temperature-related anomaly analysis, not as pharmaceutical shipment data or validated pharmaceutical stability evidence.
 
-The Bengaluru network represents simulated logistics locations. These locations are not verified pharmaceutical warehouses or medical facilities.
+The Bengaluru logistics network uses representative simulated locations. These locations are not verified pharmaceutical warehouses or medical facilities.
 
 ---
 
-## Dashboard
+## Interactive Dashboard
 
-The interactive dashboard provides a central interface for monitoring and interacting with the simulation.
+The React-based dashboard provides a central interface for monitoring and interacting with the simulation.
 
-Main sections:
-- Overview
-- Batches
-- Fleet
-- Warehouses
-- AI Agents
-- Approvals
-- Context Intelligence
+### Dashboard Sections
 
-The Context Intelligence section includes weather forecast information, a Bengaluru network map, route estimates and context-aware risk assessment.
+1. **Overview** – Operational summary and simulation monitoring.
+2. **Batches** – Shipment and inventory information.
+3. **Fleet** – Simulated truck operations.
+4. **Warehouses** – Warehouse and storage information.
+5. **AI Agents** – Agent activity and decision-support information.
+6. **Approvals** – Human approval workflow.
+7. **Context Intelligence** – Weather forecasts, Bengaluru network map, route estimates and context-aware risk assessment.
 
 ---
 
@@ -179,31 +188,38 @@ The Context Intelligence section includes weather forecast information, a Bengal
 - Node.js and npm
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/vaishnaviperu/ColdChainGuardian.git
 cd ColdChainGuardian
 ```
 
-### 2. Set up the Python environment
+### 2. Set Up the Python Environment
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 3. Configure environment variables
+For Windows PowerShell, activate the environment using:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Configure Environment Variables
 
 ```bash
 cp .env.example .env
 ```
 
-Configure optional integrations if required. Do not commit actual credentials or API keys.
+Configure optional integrations if required. Never commit actual credentials or API keys.
 
-### 4. Install frontend dependencies
+### 4. Install Frontend Dependencies
 
 ```bash
 npm install
@@ -213,13 +229,15 @@ npm install
 
 ## Running the Application
 
-Run the backend from the project root:
+### Start the Backend
+
+From the project root:
 
 ```bash
 python -m uvicorn backend.api.app:app --reload
 ```
 
-Backend API:
+Backend:
 
 `http://127.0.0.1:8000`
 
@@ -227,15 +245,17 @@ Interactive API documentation:
 
 `http://127.0.0.1:8000/docs`
 
-In a separate terminal, activate the frontend environment if needed, then run:
+### Start the Frontend
+
+Open a separate terminal in the project root:
 
 ```bash
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your terminal.
+Open the local URL displayed by Vite.
 
-### Running the simulation independently
+### Run the Simulation Independently
 
 ```bash
 python -m backend.main
@@ -245,7 +265,7 @@ python -m backend.main
 
 ## API Endpoints
 
-The context intelligence API includes:
+The Context Intelligence module provides the following endpoints:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -253,62 +273,31 @@ The context intelligence API includes:
 | GET | `/api/v1/context/route` | Estimate a route between network locations |
 | POST | `/api/v1/context/assess` | Perform context-aware risk assessment |
 
-Additional simulation and workflow endpoints are available through the FastAPI documentation at `/docs`.
+Additional simulation and workflow endpoints are documented through the interactive FastAPI interface at `/docs`.
 
 ---
 
-## Testing
+## Testing and Validation
 
-Run the backend test suite:
+### Run Backend Tests
 
 ```bash
 python -m pytest -q
 ```
 
-The latest recorded validation completed with **135 passing tests**.
+The latest recorded backend test run completed successfully:
 
-Build the frontend:
+**135 tests passed.**
+
+### Build the Frontend
 
 ```bash
 npm run build
 ```
 
+This generates the production frontend build using Vite.
+
 ---
-
-# Documentation
-
-This directory contains the development history, research documentation and API reference for ColdChain Guardian.
-
-## Development Documentation
-
-Detailed implementation notes and milestones from the initial simulation through the multi-agent architecture.
-
-| Stage | Documentation |
-|---|---|
-| Days 2–9 | [Simulation and ML foundations](development/DAY2_README.md) |
-| Days 10–13 | [Risk, inventory and recovery agents](development/DAY10_README.md) |
-| Days 14–18 | [Agent orchestration and API development](development/DAY14_README.md) |
-
-See the complete development documentation in [`development/`](development/).
-
-## Research Documentation
-
-| Stage | Documentation |
-|---|---|
-| Day 19 | [Temporal validation](research/README_DAY19.md) |
-| Day 20 | [Temporal error analysis](research/README_DAY20.md) |
-| Day 21 | [Research consolidation](research/DAY21_README.md) |
-
-## API Reference
-
-- [Day 21 API Reference](api/DAY21_API_REFERENCE.md)
-
-For current API endpoints, also refer to the interactive FastAPI documentation at `/docs` when the backend is running.
-
-## Main Project
-
-Return to the [ColdChain Guardian README](../README.md) for the project overview, architecture, setup instructions, research scope and limitations.
-
 
 ## Repository Structure
 
@@ -342,10 +331,15 @@ ColdChainGuardian/
 |-- tests/
 |
 |-- docs/
+|   |-- api/
+|   |-- development/
+|   |-- research/
+|   |-- README.md
 |
 |-- .env.example
 |-- .gitignore
 |-- package.json
+|-- package-lock.json
 |-- requirements.txt
 |-- README.md
 ```
@@ -370,9 +364,11 @@ ColdChainGuardian/
 
 - Integration of additional real-world environmental datasets.
 - More extensive evaluation across weather and routing scenarios.
-- Improved context-aware ML models.
+- Improved context-aware machine-learning models.
 - Multi-resource recovery optimisation.
 - Expanded agent coordination and decision traceability.
 - More comprehensive research validation.
+
+---
 
 *ColdChain Guardian — Intelligent monitoring and decision support for temperature-sensitive logistics.*
