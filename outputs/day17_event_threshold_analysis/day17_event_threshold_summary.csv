@@ -1,0 +1,5 @@
+strategy,actual_events,detected_events,missed_events,event_recall,alert_episodes,false_alert_episodes,redundant_alert_episodes,mean_lead_time_minutes,median_lead_time_minutes
+Original Fixed 0.50,21,20,1,0.9523809523809523,50,22,8,88.0,115.0
+Original Pooled 0.39,21,20,1,0.9523809523809523,50,25,5,99.0,120.0
+Original Nested Threshold,21,20,1,0.9523809523809523,55,30,5,99.5,120.0
+Platt Nested Threshold,21,20,1,0.9523809523809523,52,27,5,99.5,120.0
