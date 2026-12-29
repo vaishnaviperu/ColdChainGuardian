@@ -17,3 +17,12 @@ data/raw/
 
 # Python/Jupyter
 .ipynb_checkpoints/
+# Node.js dependencies
+node_modules/
+
+# Frontend production build
+dist/
+
+# SQLite temporary files
+*.sqlite-wal
+*.sqlite-shm

@@ -9,6 +9,8 @@ import {
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
+import "./day27.css";
+import ContextIntelligence from "./components/ContextIntelligence";
 
 const API = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 const payload = {
@@ -44,7 +46,7 @@ const payload = {
 
 const nav = [
   ["Overview", LayoutDashboard], ["Batches", Package], ["Fleet", Truck],
-  ["Warehouses", Warehouse], ["AI agents", Activity], ["Approvals", ClipboardCheck]
+  ["Warehouses", Warehouse], ["AI agents", Activity], ["Approvals", ClipboardCheck],["Context Intelligence", MapPin]
 ];
 const tone = value =>
   /CRITICAL|HIGH|REQUIRED|ALERT|EXCURSION|FAILURE/i.test(value || "") ? "warning" :
@@ -185,7 +187,8 @@ export default function App() {
     Fleet: "Three refrigerated vehicles and their recorded telemetry.",
     Warehouses: "Warehouse temperature, refrigeration and capacity monitoring.",
     "AI agents": "Agent workflow trace from the human-approved recovery workflow.",
-    Approvals: "Start or load a workflow and review its recovery decision."
+    Approvals: "Start or load a workflow and review its recovery decision.",
+    "Context Intelligence":"Weather, route and environmental context for Bengaluru cold-chain operations.",
   };
 
   return <div className="app-shell">
@@ -203,7 +206,7 @@ export default function App() {
         </button>)}</nav>
       <div className="sidebar-bottom">
         <div className="connection-label"><span className={`connection-dot ${api}`} />Backend {api}</div>
-        <small>ColdChain Guardian · Day 21</small>
+        <small>ColdChain Guardian · Day 27</small>
       </div>
     </aside>
 
@@ -346,7 +349,9 @@ export default function App() {
           <p className="help-text">Approval resumes the paused simulated workflow. It does not control real refrigeration equipment or release/discard pharmaceutical stock.</p>
         </section>}
 
-        <footer>ColdChain Guardian · Day 21 · Recorded data from the SimPy software simulation; no physical sensors are connected.</footer>
+        {page === "Context Intelligence" && <ContextIntelligence />}
+
+        <footer>ColdChain Guardian · Day 27 · Recorded data from the SimPy software simulation; no physical sensors are connected.</footer>
       </div>
     </main>
   </div>;

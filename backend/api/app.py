@@ -1,4 +1,5 @@
-"""FastAPI endpoints for simulated workflows and Day 21 telemetry."""
+
+"""FastAPI endpoints for simulation, workflows and Day 27 context intelligence."""
 from __future__ import annotations
 
 from typing import Any
@@ -12,6 +13,7 @@ from backend.api.schemas import (
     WorkflowResponse,
 )
 from backend.api.simulation_service import SimulationService
+from backend.api.context_service import ContextService
 from backend.orchestration.human_approval_workflow import HumanApprovalWorkflow
 
 
@@ -46,13 +48,14 @@ def _response(thread_id: str, state: dict[str, Any]) -> dict[str, Any]:
 def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI:
     api = FastAPI(
         title="ColdChain Guardian API",
-        version="1.1.0",
+        version="1.2.0",
         description=(
-            "API for the software-only cold-chain simulation. "
-            "Telemetry endpoints expose recorded SimPy readings. "
+            "API for the software-only cold-chain simulation and "
+            "Day 27 weather, routing and context intelligence. "
             "Recovery execution remains simulated and requires operator approval."
         ),
     )
+
     api.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -63,14 +66,79 @@ def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI
 
     workflow = HumanApprovalWorkflow(db_path=db_path)
     telemetry = SimulationService()
+    context = ContextService()
+
     api.state.workflow = workflow
     api.state.simulation_service = telemetry
+    api.state.context_service = context
 
     @api.get("/health")
     def health():
         return {"status": "ok", "service": "coldchain-guardian-api"}
 
-    # Day 21 simulation and telemetry endpoints.
+    # Day 27 context intelligence endpoints.
+
+    @api.get("/api/v1/context/weather")
+    def context_weather():
+        try:
+            return context.weather_forecast()
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @api.get("/api/v1/context/route")
+    def context_route(
+        origin: str = Query(..., min_length=1),
+        destination: str = Query(..., min_length=1),
+    ):
+        try:
+            return context.route_estimate(origin, destination)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Routing service failed: {exc}",
+            ) from exc
+
+    @api.post("/api/v1/context/assess")
+    def context_assessment(request: dict[str, Any]):
+        reading = request.get("reading")
+        origin = request.get("origin")
+        destination = request.get("destination")
+
+        if not isinstance(reading, dict):
+            raise HTTPException(
+                status_code=422,
+                detail="A sensor reading object is required.",
+            )
+
+        if not origin or not destination:
+            raise HTTPException(
+                status_code=422,
+                detail="Both origin and destination are required.",
+            )
+
+        try:
+            route = context.route_estimate(
+                str(origin),
+                str(destination),
+            )
+            return context.assess_context(
+                reading=reading,
+                route=route,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Context assessment failed: {exc}",
+            ) from exc
+
+    # Existing simulation and telemetry endpoints.
+
     @api.post("/api/v1/simulation/start")
     def start_simulation():
         try:
@@ -84,7 +152,8 @@ def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI
 
     @api.get("/api/v1/fleet")
     def fleet():
-        return {"items": telemetry.fleet(), "count": len(telemetry.fleet())}
+        items = telemetry.fleet()
+        return {"items": items, "count": len(items)}
 
     @api.get("/api/v1/warehouses")
     def warehouses():
@@ -115,7 +184,8 @@ def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI
         items = telemetry.incidents(limit)
         return {"items": items, "count": len(items)}
 
-    # Existing Day 18 human-approval workflow endpoints are preserved.
+    # Existing human-approval workflow endpoints.
+
     @api.post(
         "/api/v1/workflows/{thread_id}/start",
         response_model=WorkflowResponse,
@@ -127,9 +197,16 @@ def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI
                 thread_id=thread_id,
                 batch_id=request.batch_id,
                 batch_context=request.batch_context.model_dump(),
-                sensor_readings=[item.model_dump() for item in request.sensor_readings],
-                recovery_options=[item.model_dump() for item in request.recovery_options],
-                post_action_readings=[item.model_dump() for item in request.post_action_readings],
+                sensor_readings=[
+                    item.model_dump() for item in request.sensor_readings
+                ],
+                recovery_options=[
+                    item.model_dump() for item in request.recovery_options
+                ],
+                post_action_readings=[
+                    item.model_dump()
+                    for item in request.post_action_readings
+                ],
             )
             return _response(thread_id, result)
         except Exception as exc:
@@ -143,7 +220,10 @@ def create_app(db_path: str = "outputs/coldchain_checkpoints.sqlite") -> FastAPI
         try:
             snapshot = workflow.get_state(thread_id=thread_id)
             if not snapshot.values and not snapshot.next:
-                raise HTTPException(status_code=404, detail="Workflow thread not found")
+                raise HTTPException(
+                    status_code=404,
+                    detail="Workflow thread not found",
+                )
             values = dict(snapshot.values)
             values["is_paused"] = bool(snapshot.next)
             values["next_nodes"] = list(snapshot.next)
