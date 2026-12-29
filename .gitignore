@@ -1,28 +1,46 @@
+
+# Python
 __pycache__/
 *.py[cod]
 .venv/
-.env
-outputs/*.csv
-!outputs/.gitkeep
+venv/
 .pytest_cache/
-outputs/*.sqlite
-outputs/*.sqlite3
-data/raw/
+.mypy_cache/
+.ruff_cache/
 
-# Generated datasets and large artifacts
-*.parquet
-
-# Environment secrets
+# Environment and secrets
 .env
+.env.*
+!.env.example
 
-# Python/Jupyter
+# Jupyter
 .ipynb_checkpoints/
-# Node.js dependencies
-node_modules/
 
-# Frontend production build
+# Node.js
+node_modules/
 dist/
+npm-debug.log*
 
 # SQLite temporary files
 *.sqlite-wal
 *.sqlite-shm
+
+# Raw and large datasets
+data/raw/
+*.parquet
+
+# Generated CSV outputs in nested directories
+# Keep tracked research evidence; these rules apply to new files.
+outputs/**/*.csv
+
+# OS files
+.DS_Store
+
+# Nested generated output files
+outputs/**/*.csv
+
+# SQLite databases and temporary files
+outputs/**/*.sqlite
+outputs/**/*.sqlite3
+outputs/**/*.sqlite-wal
+outputs/**/*.sqlite-shm
