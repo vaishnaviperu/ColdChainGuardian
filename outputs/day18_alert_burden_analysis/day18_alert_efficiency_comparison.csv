@@ -1,0 +1,5 @@
+strategy,total_alert_episodes,matched_episodes,false_alert_episodes,redundant_alert_episodes,alert_episode_precision_percentage,false_alert_burden_per_100_observations
+original_fixed_0.50,50,20,22,8,40.0,0.8719778042013475
+original_pooled_0.39,50,20,25,5,40.0,0.9908838684106223
+original_nested_threshold,55,20,30,5,36.36363636363637,1.1890606420927468
+platt_nested_threshold,52,20,27,5,38.46153846153847,1.070154577883472

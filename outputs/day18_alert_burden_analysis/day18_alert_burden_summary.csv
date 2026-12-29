@@ -1,0 +1,5 @@
+strategy,total_observations,total_alert_episodes,matched_episodes,false_alert_episodes,redundant_alert_episodes,false_alerts_per_100_observations,matched_episode_percentage,false_episode_percentage,redundant_episode_percentage,total_alert_observations,mean_episode_duration_minutes,median_episode_duration_minutes,mean_observations_per_episode
+original_fixed_0.50,2523,50,20,22,8,0.8719778042013475,40.0,44.0,16.0,707,131.8,30.0,14.14
+original_pooled_0.39,2523,50,20,25,5,0.9908838684106223,40.0,50.0,10.0,905,172.6,60.0,18.1
+original_nested_threshold,2523,55,20,30,5,1.1890606420927468,36.36363636363637,54.54545454545454,9.090909090909092,1034,178.9090909090909,60.0,18.8
+platt_nested_threshold,2523,52,20,27,5,1.070154577883472,38.46153846153847,51.92307692307693,9.615384615384617,1080,198.46153846153845,60.0,20.76923076923077
