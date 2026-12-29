@@ -10,6 +10,7 @@ import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
 import "./day27.css";
+import "./day28.css";
 import ContextIntelligence from "./components/ContextIntelligence";
 
 const API = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
@@ -223,7 +224,7 @@ export default function App() {
           <Tag kind={api === "online" ? "success" : "neutral"}>{api === "online" ? "API connected" : `API ${api}`}</Tag>
         </div>
 
-        <section className="day21-toolbar panel">
+        {page === "Overview" && <section className="day21-toolbar panel">
           <div className="day21-sim-copy">
             <strong>Simulation control</strong>
             <span>{simStatus?.completed
@@ -236,7 +237,7 @@ export default function App() {
             <button className="secondary-button" disabled={busy || api !== "online"}
               onClick={refreshSimulation}><RefreshCw size={15} /> Refresh data</button>
           </div>
-        </section>
+        </section>}
         {error && <div className="error-message day21-error">{error}</div>}
 
         {page === "Overview" && <>
