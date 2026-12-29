@@ -37,3 +37,4 @@ Implementation history from the initial simulation through agent orchestration a
 ## Project Overview
 
 See the [main README](../README.md) for architecture, setup, features, research scope and limitations.
+- [Day 28 — Final Research Report](research/DAY28_FINAL_RESEARCH_REPORT.md)
