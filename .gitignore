@@ -7,3 +7,13 @@ outputs/*.csv
 .pytest_cache/
 outputs/*.sqlite
 outputs/*.sqlite3
+data/raw/
+
+# Generated datasets and large artifacts
+*.parquet
+
+# Environment secrets
+.env
+
+# Python/Jupyter
+.ipynb_checkpoints/
