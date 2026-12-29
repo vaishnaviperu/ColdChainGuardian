@@ -1,0 +1,2 @@
+total_observations,true_positives,true_negatives,false_positives,false_negatives,precision,recall,false_positive_rate,false_negative_rate
+760,37,630,23,70,0.6166666666666667,0.34579439252336447,0.03522205206738132,0.6542056074766355
