@@ -1,0 +1,11 @@
+origin,destination,synthetic_distance_km,osrm_distance_km,distance_difference_km,synthetic_duration_min,osrm_duration_min,duration_difference_min,synthetic_feasible,osrm_feasible,synthetic_recovery_score,osrm_recovery_score,synthetic_selected_resource,osrm_selected_resource,feasibility_changed,selected_resource_changed,recovery_selection_availability_changed
+WH-01,DL-01,12.0,9.22,-2.78,26,14,-12,True,True,63.92,70.59,TR-01,TR-01,False,False,False
+WH-01,DL-02,18.0,15.9,-2.1,36,21,-15,True,True,58.36,66.7,TR-01,TR-01,False,False,False
+WH-01,DL-03,15.0,15.71,0.71,30,20,-10,True,True,61.7,67.25,TR-01,TR-01,False,False,False
+WH-01,DL-04,24.0,17.4,-6.6,51,22,-29,False,True,,66.14,,TR-01,True,False,True
+WH-01,DL-05,40.0,27.81,-12.19,89,34,-55,False,True,,59.47,,TR-01,True,False,True
+WH-02,DL-01,54.0,20.82,-33.18,119,26,-93,False,True,,63.92,,TR-01,True,False,True
+WH-02,DL-02,42.0,10.15,-31.85,101,13,-88,False,True,,71.14,,TR-01,True,False,True
+WH-02,DL-03,28.0,19.04,-8.96,67,25,-42,False,True,,64.47,,TR-01,True,False,True
+WH-02,DL-04,18.0,17.28,-0.72,42,20,-22,True,True,55.03,67.25,TR-01,TR-01,False,False,False
+WH-02,DL-05,20.0,21.71,1.71,40,28,-12,True,True,56.14,62.81,TR-01,TR-01,False,False,False
