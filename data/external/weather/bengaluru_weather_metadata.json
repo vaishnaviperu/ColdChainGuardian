@@ -1,0 +1,30 @@
+{
+  "location": "Bengaluru, Karnataka, India",
+  "latitude": 12.9716,
+  "longitude": 77.5946,
+  "timezone": "Asia/Kolkata",
+  "source": "Open-Meteo Forecast API",
+  "endpoint": "https://api.open-meteo.com/v1/forecast",
+  "forecast_rows": 168,
+  "forecast_start": "2026-12-29 00:00:00",
+  "forecast_end": "2027-01-04 23:00:00",
+  "weather_variables": [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "apparent_temperature",
+    "precipitation",
+    "rain",
+    "wind_speed_10m",
+    "wind_gusts_10m",
+    "weather_code",
+    "cloud_cover"
+  ],
+  "units": {
+    "temperature": "Celsius",
+    "relative_humidity": "%",
+    "precipitation": "mm",
+    "wind_speed": "km/h",
+    "cloud_cover": "%",
+    "weather_code": "WMO code"
+  }
+}
